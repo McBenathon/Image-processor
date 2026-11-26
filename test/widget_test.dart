@@ -11,12 +11,44 @@ void main() {
     await tester.tap(find.text('Image Resizer').first);
     await tester.pumpAndSettle();
 
+    expect(find.text('Open an image to resize'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home tool card opens the background remover', (tester) async {
+    await tester.pumpWidget(const ImageStudioApp());
+
+    final toolCard = find.text('Background Remover').last;
+    await tester.ensureVisible(toolCard);
+    await tester.pumpAndSettle();
+    await tester.tap(toolCard);
+    await tester.pumpAndSettle();
+
     expect(
       find.text(
-        'Lanczos, bicubic, bilinear, and nearest-neighbour interpolation',
+        'Create transparent cutouts with traditional colour selection and '
+        'manual refinement, entirely on your device.',
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('mobile navigation adapts to a phone-sized layout',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ImageStudioApp());
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Remove BG'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Background Remover'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('theme toggle switches to light mode', (tester) async {

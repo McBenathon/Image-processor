@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
+    required this.homeScreenBuilder,
     required this.screens,
     required this.themeMode,
     required this.onThemeModeChanged,
     super.key,
   });
 
+  final Widget Function(ValueChanged<int> onNavigate) homeScreenBuilder;
   final List<Widget> screens;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -18,6 +20,11 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+
+  List<Widget> get _screens => [
+        widget.homeScreenBuilder(_select),
+        ...widget.screens,
+      ];
 
   static const _destinations = [
     _Destination('Home', Icons.grid_view_rounded),
@@ -82,7 +89,7 @@ class _AppShellState extends State<AppShell> {
                 Expanded(
                   child: IndexedStack(
                     index: _selectedIndex,
-                    children: widget.screens,
+                    children: _screens,
                   ),
                 ),
               ],
@@ -114,7 +121,7 @@ class _AppShellState extends State<AppShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(index: _selectedIndex, children: widget.screens),
+      body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _select,
@@ -155,7 +162,8 @@ class _DesktopTopBar extends StatelessWidget {
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 32),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+        border:
+            Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -185,7 +193,9 @@ class _DesktopTopBar extends StatelessWidget {
               IconButton(
                 tooltip: 'Toggle light and dark theme',
                 onPressed: () => onThemeModeChanged(
-                  themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+                  themeMode == ThemeMode.dark
+                      ? ThemeMode.light
+                      : ThemeMode.dark,
                 ),
                 icon: Icon(
                   themeMode == ThemeMode.dark
@@ -274,7 +284,8 @@ class _Brand extends StatelessWidget {
             color: colorScheme.primary,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(Icons.image_rounded, color: colorScheme.surface, size: 22),
+          child:
+              Icon(Icons.image_rounded, color: colorScheme.surface, size: 22),
         ),
         const SizedBox(width: 11),
         Column(
